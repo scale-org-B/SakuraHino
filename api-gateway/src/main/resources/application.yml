@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  http: # <-- Thêm vào đây
+    codec:
+      max-in-memory-size: 10MB
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<remaining>.*),/auth/${remaining}
+
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - RewritePath=/api/users/(?<remaining>.*),/users/${remaining}
+
+        - id: learning-service
+          uri: lb://learning-service
+          predicates:
+            - Path=/api/learning/**
+          filters:
+            - RewritePath=/api/learning/(?<remaining>.*),/learning/${remaining}
+
+        - id: aphabet-service
+          uri: lb://aphabet-service
+          predicates:
+            - Path=/api/alphabets/**
+          filters:
+            - RewritePath=/api/alphabets(?<remaining>.*),/alphabets/${remaining}
+
+        - id: JLPT-service
+          uri: lb://JLPT-service
+          predicates:
+            - Path=/api/jlpt/**
+          filters:
+            - RewritePath=/api/jlpt(?<remaining>.*),/jlpt/${remaining}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web: DEBUG
